@@ -24,6 +24,7 @@ import com.iohao.game.external.core.config.ExternalJoinEnum;
 import com.iohao.game.external.core.micro.MicroBootstrap;
 import com.iohao.game.external.core.micro.MicroBootstrapFlow;
 import com.iohao.game.external.core.netty.DefaultExternalCoreSetting;
+import com.iohao.game.external.core.netty.micro.KcpMicroBootstrap;
 import com.iohao.game.external.core.netty.micro.KcpMicroBootstrapFlow;
 
 /**
