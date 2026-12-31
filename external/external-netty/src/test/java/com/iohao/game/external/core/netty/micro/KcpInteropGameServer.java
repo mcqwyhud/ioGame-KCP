@@ -61,7 +61,7 @@ public final class KcpInteropGameServer {
 
         @Override
         public BrokerClientBuilder createBrokerClientBuilder() {
-            return BrokerClient.newBuilder();
+            return BrokerClient.newBuilder().appName("kcp-interop-logic");
         }
     }
 
