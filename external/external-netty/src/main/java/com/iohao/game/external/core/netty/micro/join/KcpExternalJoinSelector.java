@@ -24,7 +24,6 @@ import com.iohao.game.external.core.config.ExternalJoinEnum;
 import com.iohao.game.external.core.micro.MicroBootstrap;
 import com.iohao.game.external.core.micro.MicroBootstrapFlow;
 import com.iohao.game.external.core.netty.DefaultExternalCoreSetting;
-import com.iohao.game.external.core.netty.micro.KcpMicroBootstrap;
 import com.iohao.game.external.core.netty.micro.KcpMicroBootstrapFlow;
 
 /**
@@ -38,16 +37,16 @@ public final class KcpExternalJoinSelector extends SocketExternalJoinSelector {
     }
 
     @Override
+    protected MicroBootstrap createMicroBootstrap() {
+        return new KcpMicroBootstrap();
+    }
+
+    @Override
     public void defaultSetting(ExternalCoreSetting coreSetting) {
         DefaultExternalCoreSetting setting = (DefaultExternalCoreSetting) coreSetting;
 
         // 复用 Socket 的会话管理、心跳钩子和 Handler 默认配置。
-        // 保留开发者手动指定的 MicroBootstrap。
-        MicroBootstrap customMicroBootstrap = setting.getMicroBootstrap();
         super.defaultSetting(coreSetting);
-        if (customMicroBootstrap == null) {
-            setting.setMicroBootstrap(new KcpMicroBootstrap());
-        }
 
         MicroBootstrapFlow<?> microBootstrapFlow = setting.getMicroBootstrapFlow();
         PresentKit.ifNull(microBootstrapFlow,
