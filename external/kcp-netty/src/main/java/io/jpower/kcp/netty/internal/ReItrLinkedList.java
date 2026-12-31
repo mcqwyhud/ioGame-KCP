@@ -933,6 +933,20 @@ public class ReItrLinkedList<E> extends AbstractSequentialList<E>
     }
 
     /**
+     * Java 21 added covariant reversed() methods to both List and Deque.
+     * Returning this concrete type satisfies both interfaces; the internal
+     * KCP queue only needs iteration, so a reversed copy is sufficient.
+     */
+    @Override
+    public ReItrLinkedList<E> reversed() {
+        ReItrLinkedList<E> reversed = new ReItrLinkedList<>();
+        for (Iterator<E> iterator = descendingIterator(); iterator.hasNext(); ) {
+            reversed.addLast(iterator.next());
+        }
+        return reversed;
+    }
+
+    /**
      * Adapter to provide descending iterators via ListItr.previous
      */
     private class DescendingIterator implements Iterator<E> {
