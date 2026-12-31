@@ -19,13 +19,14 @@ import com.iohao.game.external.core.config.ExternalJoinEnum;
 import com.iohao.game.external.core.hook.internal.DefaultAccessAuthenticationHook;
 import com.iohao.game.external.core.hook.internal.IdleProcessSetting;
 import com.iohao.game.external.core.netty.kit.ExternalServerCreateKit;
+import com.iohao.game.external.core.netty.session.SocketUserSessions;
 
 import java.util.concurrent.CountDownLatch;
 
 /**
  * Test-only complete ioGame stack for KCP interoperability:
  * KCP -> ExternalMessage codec -> Session -> access authentication ->
- * Broker -> logic Action -> Broker response -> KCP client, including broadcast.
+ * Broker -> logic Action -> response and broadcast -> KCP client.
  */
 public final class KcpInteropGameServer {
     private KcpInteropGameServer() {
@@ -82,11 +83,12 @@ public final class KcpInteropGameServer {
         // Register the game Action with the real Broker.
         BrokerClientApplication.start(new InteropLogicServer());
 
+        SocketUserSessions userSessions = new SocketUserSessions();
         var externalBuilder = ExternalServerCreateKit
                 .newBuilder(port, ExternalJoinEnum.KCP);
-        externalBuilder.setting().setIdleProcessSetting(
-                new IdleProcessSetting().setIdleTime(30)
-        );
+        externalBuilder.setting()
+                .setUserSessions(userSessions)
+                .setIdleProcessSetting(new IdleProcessSetting().setIdleTime(5));
         ExternalServer externalServer = externalBuilder.build();
 
         Thread externalThread = new Thread(externalServer::startup, "kcp-interop-external");
@@ -95,7 +97,38 @@ public final class KcpInteropGameServer {
 
         // Wait for Netty bind and the KCP ExternalServer to finish initialization.
         Thread.sleep(2500);
-        System.out.printf("KCP_GAME_READY port=%d auth=enabled idleSeconds=30%n", port);
+        System.out.printf("KCP_GAME_READY port=%d auth=enabled idleSeconds=5%n", port);
+
+        // The client deliberately reconnects once. Its old UDP endpoint should
+        // expire, while the new endpoint remains alive by sending heartbeats.
+        Thread cleanupMonitor = new Thread(() -> {
+            try {
+                long deadline = System.currentTimeMillis() + 60_000;
+                while (userSessions.countOnline() < 2 && System.currentTimeMillis() < deadline) {
+                    Thread.sleep(100);
+                }
+
+                if (userSessions.countOnline() < 2) {
+                    System.out.printf("KCP_SESSION_CLEANUP_FAILED expected two sessions, online=%d%n",
+                            userSessions.countOnline());
+                    return;
+                }
+
+                Thread.sleep(7000);
+                int online = userSessions.countOnline();
+                if (online == 1) {
+                    System.out.println("KCP_SESSION_CLEANUP_OK old KCP session expired; new session remained active.");
+                } else {
+                    System.out.printf("KCP_SESSION_CLEANUP_FAILED expected one active session, online=%d%n", online);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("KCP_SESSION_CLEANUP_FAILED monitor interrupted.");
+            }
+        }, "kcp-session-cleanup-check");
+        cleanupMonitor.setDaemon(true);
+        cleanupMonitor.start();
+
         new CountDownLatch(1).await();
     }
 }
