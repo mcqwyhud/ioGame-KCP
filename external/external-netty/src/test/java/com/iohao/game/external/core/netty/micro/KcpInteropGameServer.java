@@ -46,6 +46,21 @@ public final class KcpInteropGameServer {
             return "protected:" + value;
         }
 
+        @ActionMethod(5)
+        public int addInt(int value) {
+            return value + 7;
+        }
+
+        @ActionMethod(6)
+        public long addLong(long value) {
+            return value + 11L;
+        }
+
+        @ActionMethod(7)
+        public boolean invert(boolean value) {
+            return !value;
+        }
+
         @ActionMethod(4)
         public String login(FlowContext flowContext) throws Exception {
             BrokerClientContext brokerClientContext =
