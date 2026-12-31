@@ -7,6 +7,7 @@ import com.iohao.game.action.skeleton.core.CmdInfo;
 import com.iohao.game.action.skeleton.core.SkeletonAttr;
 import com.iohao.game.action.skeleton.core.commumication.BrokerClientContext;
 import com.iohao.game.action.skeleton.core.flow.FlowContext;
+import com.iohao.game.action.skeleton.protocol.wrapper.StringValue;
 import com.iohao.game.bolt.broker.client.AbstractBrokerClientStartup;
 import com.iohao.game.bolt.broker.client.BrokerClientApplication;
 import com.iohao.game.bolt.broker.core.client.BrokerClient;
@@ -46,7 +47,7 @@ public final class KcpInteropGameServer {
         public String broadcast(FlowContext flowContext, String value) {
             BrokerClientContext brokerClientContext =
                     flowContext.getBarSkeleton().option(SkeletonAttr.brokerClientContext);
-            brokerClientContext.getBroadcastContext().broadcast(CmdInfo.of(2, 1), value);
+            brokerClientContext.getBroadcastContext().broadcast(CmdInfo.of(2, 1), StringValue.of(value));
             return "broadcast-sent";
         }
     }
