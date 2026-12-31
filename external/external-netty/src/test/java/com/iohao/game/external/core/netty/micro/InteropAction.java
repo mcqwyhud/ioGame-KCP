@@ -2,6 +2,9 @@ package com.iohao.game.external.core.netty.micro;
 
 import com.iohao.game.action.skeleton.annotation.ActionController;
 import com.iohao.game.action.skeleton.annotation.ActionMethod;
+import com.iohao.game.action.skeleton.protocol.wrapper.StringValue;
+
+import java.util.List;
 
 /** Minimal C# code-generation fixture matching the public echo route exposed by the KCP interoperability server. */
 @ActionController(1)
@@ -41,5 +44,15 @@ public final class InteropAction {
     @ActionMethod(7)
     public boolean invert(boolean value) {
         return !value;
+    }
+
+    @ActionMethod(8)
+    public List<Integer> incrementInts(List<Integer> values) {
+        return values.stream().map(value -> value + 1).toList();
+    }
+
+    @ActionMethod(9)
+    public StringValue prefixValue(StringValue value) {
+        return StringValue.of("protobuf:" + value.value);
     }
 }
