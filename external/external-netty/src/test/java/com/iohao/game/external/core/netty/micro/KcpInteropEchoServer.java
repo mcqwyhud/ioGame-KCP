@@ -60,6 +60,16 @@ public final class KcpInteropEchoServer {
                                     echo.writeBytes(message, message.readerIndex(), message.readableBytes());
                                     ctx.writeAndFlush(echo);
                                 }
+
+                                @Override
+                                public void exceptionCaught(
+                                        io.netty.channel.ChannelHandlerContext ctx,
+                                        Throwable cause
+                                ) {
+                                    System.err.println("KCP_ECHO_EXCEPTION " + cause);
+                                    cause.printStackTrace(System.err);
+                                    ctx.close();
+                                }
                             });
                         }
                     });
