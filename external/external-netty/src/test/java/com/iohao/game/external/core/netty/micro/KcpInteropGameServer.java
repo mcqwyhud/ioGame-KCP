@@ -61,6 +61,16 @@ public final class KcpInteropGameServer {
             return !value;
         }
 
+        @ActionMethod(8)
+        public java.util.List<Integer> incrementInts(java.util.List<Integer> values) {
+            return values.stream().map(value -> value + 1).toList();
+        }
+
+        @ActionMethod(9)
+        public StringValue prefixValue(StringValue value) {
+            return StringValue.of("protobuf:" + value.value);
+        }
+
         @ActionMethod(4)
         public String login(FlowContext flowContext) throws Exception {
             BrokerClientContext brokerClientContext =
