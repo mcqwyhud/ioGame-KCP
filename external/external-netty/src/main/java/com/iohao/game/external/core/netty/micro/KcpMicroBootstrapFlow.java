@@ -35,7 +35,7 @@ import io.netty.handler.timeout.IdleStateHandler;
 import java.util.Objects;
 
 /**
- * KCP 连接启动流程。KCP 采用 stream 模式承载 ioGame 原有的长度帧协议，
+ * KCP 连接启动流程。每个 KCP 消息承载一个 ioGame 长度帧，
  * 后续消息解码、会话、鉴权和 Broker 转发均复用 TCP 的处理器。
  */
 public final class KcpMicroBootstrapFlow extends AbstractMicroBootstrapFlow<UkcpServerBootstrap> {
