@@ -16,4 +16,15 @@ public final class InteropAction {
     public String echo(String value) {
         return "echo:" + value;
     }
+
+    /**
+     * Protected echo route used to verify generated Action error responses.
+     *
+     * @param value request text
+     * @return protected response
+     */
+    @ActionMethod(2)
+    public String protectedEcho(String value) {
+        return "protected:" + value;
+    }
 }
