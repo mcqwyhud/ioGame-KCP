@@ -55,4 +55,19 @@ public final class InteropAction {
     public StringValue prefixValue(StringValue value) {
         return StringValue.of("protobuf:" + value.value);
     }
+
+    @ActionMethod(10)
+    public List<Long> incrementLongs(List<Long> values) {
+        return values.stream().map(value -> value + 1L).toList();
+    }
+
+    @ActionMethod(11)
+    public List<Boolean> invertBools(List<Boolean> values) {
+        return values.stream().map(value -> !value).toList();
+    }
+
+    @ActionMethod(12)
+    public List<String> prefixStrings(List<String> values) {
+        return values.stream().map(value -> "list:" + value).toList();
+    }
 }
