@@ -23,6 +23,7 @@ import com.iohao.game.external.core.hook.internal.IdleProcessSetting;
 import com.iohao.game.external.core.micro.PipelineContext;
 import com.iohao.game.external.core.netty.SettingOption;
 import com.iohao.game.external.core.netty.handler.*;
+import com.iohao.game.external.core.netty.handler.codec.TcpExternalCodec;
 import io.jpower.kcp.netty.ChannelOptionHelper;
 import io.jpower.kcp.netty.UkcpChannel;
 import io.jpower.kcp.netty.UkcpChannelOption;
