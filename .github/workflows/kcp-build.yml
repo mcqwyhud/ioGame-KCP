@@ -21,4 +21,4 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Build all modules
-        run: mvn -B -pl external/external-netty -am -Dtest=KcpMicroBootstrapTest -Dsurefire.failIfNoSpecifiedTests=false test
+        run: mvn -B -pl external/external-netty -am -Dmaven.compiler.skip=false -Dmaven.test.skip=false -DskipTests=false -Dtest=KcpMicroBootstrapTest -Dsurefire.failIfNoSpecifiedTests=false test
