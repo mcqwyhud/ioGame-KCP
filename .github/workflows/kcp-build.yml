@@ -1,0 +1,24 @@
+name: KCP build
+
+on:
+  push:
+    branches:
+      - kcp-support
+  pull_request:
+    branches:
+      - kcp-support
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build all modules
+        run: mvn -B -DskipTests package

@@ -40,7 +40,9 @@ public enum ExternalJoinEnum {
     /** WebSocket */
     WEBSOCKET("WebSocket", 2),
     /** UDP socket */
-    UDP("UDP", 3);
+    UDP("UDP", 3),
+    /** KCP over UDP */
+    KCP("KCP", 4);
 
     final String name;
     final int index;
@@ -57,8 +59,9 @@ public enum ExternalJoinEnum {
      *     ws  port = port;
      *     tcp port = port + 1;
      *     udp port = port + 2;
+     *     kcp port = port + 3;
      *
-     *     这个用法一般出现在，同一进程内启动了多个不同连接方式的游戏对外服（websocket、tcp、udp），
+     *     这个用法一般出现在，同一进程内启动了多个不同连接方式的游戏对外服，
      *     如果没有这方面需求的，不需要使用该方法。
      * </pre>
      *
@@ -69,6 +72,7 @@ public enum ExternalJoinEnum {
         return switch (this) {
             case TCP -> port + 1;
             case UDP -> port + 2;
+            case KCP -> port + 3;
             default -> port;
         };
     }

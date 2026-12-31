@@ -19,6 +19,11 @@
             <artifactId>external-core</artifactId>
             <version>${project.parent.version}</version>
         </dependency>
+        <dependency>
+            <groupId>io.jpower.kcp</groupId>
+            <artifactId>kcp-netty</artifactId>
+            <version>1.5.2</version>
+        </dependency>
     </dependencies>
 
 </project>
