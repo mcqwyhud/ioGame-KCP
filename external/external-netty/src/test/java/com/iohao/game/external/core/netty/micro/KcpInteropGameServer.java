@@ -99,9 +99,8 @@ public final class KcpInteropGameServer {
         SocketUserSessions userSessions = new SocketUserSessions();
         var externalBuilder = ExternalServerCreateKit
                 .newBuilder(port, ExternalJoinEnum.KCP);
-        externalBuilder.setting()
-                .setUserSessions(userSessions)
-                .setIdleProcessSetting(new IdleProcessSetting().setIdleTime(5));
+        externalBuilder.setting().setUserSessions(userSessions);
+        externalBuilder.setting().setIdleProcessSetting(new IdleProcessSetting().setIdleTime(5));
         ExternalServer externalServer = externalBuilder.build();
 
         Thread externalThread = new Thread(externalServer::startup, "kcp-interop-external");
