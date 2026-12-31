@@ -1,7 +1,5 @@
 package com.iohao.game.external.core.netty.micro;
 
-import com.iohao.game.action.skeleton.annotation.ActionController;
-import com.iohao.game.action.skeleton.annotation.ActionMethod;
 import com.iohao.game.action.skeleton.core.BarSkeleton;
 import com.iohao.game.action.skeleton.core.doc.CsharpDocumentGenerate;
 import com.iohao.game.action.skeleton.core.doc.IoGameDocumentHelper;
@@ -10,30 +8,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Runs ioGame's real C# Action generator against the minimal Action contract
- * used by the KCP echo interoperability test.
+ * Runs ioGame's real C# Action generator against the minimal top-level Action
+ * contract used by the KCP echo interoperability test.
  */
 public final class KcpInteropActionGenerator {
     private KcpInteropActionGenerator() {
-    }
-
-    /**
-     * Mirrors the public echo route exposed by KcpInteropGameServer.InteropAction.
-     * Keeping this generator fixture focused on one typed request/response avoids
-     * involving FlowContext-only routes in the C# code-generation test.
-     */
-    @ActionController(1)
-    public static final class InteropAction {
-        /**
-         * Echo a string through the real ioGame Action pipeline.
-         *
-         * @param value request text
-         * @return echoed response
-         */
-        @ActionMethod(1)
-        public String echo(String value) {
-            return "echo:" + value;
-        }
     }
 
     public static void main(String[] args) throws Exception {
