@@ -7,12 +7,15 @@ import io.jpower.kcp.netty.UkcpServerChannel;
 import io.netty.bootstrap.UkcpServerBootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelException;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.nio.NioEventLoopGroup;
 
 import java.net.InetSocketAddress;
+import java.net.StandardProtocolFamily;
+import java.nio.channels.DatagramChannel;
 
 /**
  * Test-only raw KCP echo endpoint for cross-language wire interoperability.
@@ -26,13 +29,25 @@ public final class KcpInteropEchoServer {
 
     public static void main(String[] args) throws Exception {
         int port = args.length == 0 ? PORT : Integer.parseInt(args[0]);
+        String bindHost = args.length < 2 ? "127.0.0.1" : args[1];
         EventLoopGroup group = new NioEventLoopGroup(1);
         Channel server = null;
 
         try {
             UkcpServerBootstrap bootstrap = new UkcpServerBootstrap()
-                    .group(group)
-                    .channel(UkcpServerChannel.class);
+                    .group(group);
+
+            if (bindHost.contains(":")) {
+                bootstrap.channelFactory(() -> {
+                    try {
+                        return new UkcpServerChannel(DatagramChannel.open(StandardProtocolFamily.INET6));
+                    } catch (Exception error) {
+                        throw new ChannelException("Unable to open IPv6 KCP datagram channel", error);
+                    }
+                });
+            } else {
+                bootstrap.channel(UkcpServerChannel.class);
+            }
 
             ChannelOptionHelper.nodelay(bootstrap, true, 20, 2, false);
             bootstrap.childOption(UkcpChannelOption.UKCP_STREAM, false)
@@ -74,7 +89,7 @@ public final class KcpInteropEchoServer {
                         }
                     });
 
-            server = bootstrap.bind(new InetSocketAddress("127.0.0.1", port)).sync().channel();
+            server = bootstrap.bind(new InetSocketAddress(bindHost, port)).sync().channel();
             System.out.printf("KCP_ECHO_READY local=%s stream=false mtu=1200%n", server.localAddress());
             server.closeFuture().sync();
         } finally {
