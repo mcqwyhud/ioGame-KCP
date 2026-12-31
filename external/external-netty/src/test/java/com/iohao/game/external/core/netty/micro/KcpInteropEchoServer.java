@@ -43,10 +43,17 @@ public final class KcpInteropEchoServer {
                         protected void initChannel(UkcpChannel channel) {
                             channel.pipeline().addLast(new SimpleChannelInboundHandler<ByteBuf>() {
                                 @Override
+                                public void channelActive(io.netty.channel.ChannelHandlerContext ctx) throws Exception {
+                                    System.out.println("KCP_ECHO_CONNECTED " + channel.remoteAddress());
+                                    super.channelActive(ctx);
+                                }
+
+                                @Override
                                 protected void channelRead0(
                                         io.netty.channel.ChannelHandlerContext ctx,
                                         ByteBuf message
                                 ) {
+                                    System.out.println("KCP_ECHO_RX bytes=" + message.readableBytes());
                                     ByteBuf echo = ctx.alloc().buffer(message.readableBytes());
                                     echo.writeBytes(message, message.readerIndex(), message.readableBytes());
                                     ctx.writeAndFlush(echo);
