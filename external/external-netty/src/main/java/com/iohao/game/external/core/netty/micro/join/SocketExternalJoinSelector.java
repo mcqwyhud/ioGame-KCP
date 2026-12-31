@@ -48,7 +48,7 @@ abstract class SocketExternalJoinSelector implements ExternalJoinSelector {
 
         // microBootstrap；如果开发者没有手动赋值，则根据当前连接方式生成
         MicroBootstrap microBootstrap = setting.getMicroBootstrap();
-        PresentKit.ifNull(microBootstrap, () -> setting.setMicroBootstrap(new SocketMicroBootstrap()));
+        PresentKit.ifNull(microBootstrap, () -> setting.setMicroBootstrap(createMicroBootstrap()));
 
         // UserSessions 管理器；如果开发者没有手动赋值，则根据当前连接方式生成
         UserSessions<?, ?> userSessions = setting.getUserSessions();
@@ -68,5 +68,14 @@ abstract class SocketExternalJoinSelector implements ExternalJoinSelector {
         setting.ifNull(SettingOption.socketUserSessionHandler, SocketUserSessionHandler::new);
         setting.ifNull(SettingOption.socketCmdAccessAuthHandler, SocketCmdAccessAuthHandler::new);
         setting.ifNull(SettingOption.socketRequestBrokerHandler, SocketRequestBrokerHandler::new);
+    }
+    /**
+     * Creates the default Netty bootstrap for this socket-based transport.
+     * Subclasses can provide another Netty-compatible transport bootstrap.
+     *
+     * @return transport bootstrap
+     */
+    protected MicroBootstrap createMicroBootstrap() {
+        return new SocketMicroBootstrap();
     }
 }
