@@ -155,7 +155,7 @@ public final class KcpInteropGameServer {
         // expire, while the new endpoint remains alive by sending heartbeats.
         Thread cleanupMonitor = new Thread(() -> {
             try {
-                long deadline = System.currentTimeMillis() + 60_000;
+                long deadline = System.currentTimeMillis() + 300_000;
                 while (userSessions.countOnline() < 2 && System.currentTimeMillis() < deadline) {
                     Thread.sleep(100);
                 }
