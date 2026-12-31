@@ -8,6 +8,8 @@ import com.iohao.game.action.skeleton.core.SkeletonAttr;
 import com.iohao.game.action.skeleton.core.commumication.BrokerClientContext;
 import com.iohao.game.action.skeleton.core.flow.FlowContext;
 import com.iohao.game.action.skeleton.protocol.wrapper.StringValue;
+import com.iohao.game.action.skeleton.protocol.login.SettingUserIdMessage;
+import com.iohao.game.action.skeleton.protocol.login.SettingUserIdMessageResponse;
 import com.iohao.game.bolt.broker.client.AbstractBrokerClientStartup;
 import com.iohao.game.bolt.broker.client.BrokerClientApplication;
 import com.iohao.game.bolt.broker.core.client.BrokerClient;
@@ -44,6 +46,16 @@ public final class KcpInteropGameServer {
             return "protected:" + value;
         }
 
+        @ActionMethod(4)
+        public String login(FlowContext flowContext) throws Exception {
+            BrokerClientContext brokerClientContext =
+                    flowContext.getBarSkeleton().option(SkeletonAttr.brokerClientContext);
+            SettingUserIdMessageResponse response = brokerClientContext.invokeSync(
+                    SettingUserIdMessage.of(10001L, flowContext.getHeadMetadata())
+            );
+            return response.isSuccess() ? "login-ok" : "login-failed";
+        }
+
         @ActionMethod(3)
         public String broadcast(FlowContext flowContext, String value) {
             BrokerClientContext brokerClientContext =
@@ -76,6 +88,7 @@ public final class KcpInteropGameServer {
         // Public test routes; route 1-2 remains protected.
         authenticationHook.addIgnoreAuthCmd(1, 1);
         authenticationHook.addIgnoreAuthCmd(1, 3);
+        authenticationHook.addIgnoreAuthCmd(1, 4);
 
         BrokerServer brokerServer = BrokerServer.newBuilder().build();
         brokerServer.startup();
