@@ -2,6 +2,7 @@ package com.iohao.game.external.core.netty.micro;
 
 import com.iohao.game.action.skeleton.core.BarSkeleton;
 import com.iohao.game.action.skeleton.core.doc.CsharpDocumentGenerate;
+import com.iohao.game.action.skeleton.core.doc.ActionCommandDocKit;
 import com.iohao.game.action.skeleton.core.doc.IoGameDocumentHelper;
 
 import java.nio.file.Files;
@@ -19,6 +20,20 @@ public final class KcpInteropActionGenerator {
         if (args.length != 1) {
             throw new IllegalArgumentException("Expected the generated C# output directory.");
         }
+
+        // ioGame's default source resolver handles Maven main classes; this
+        // test fixture lives under target/test-classes and needs the matching
+        // src/test/java source tree for QDox documentation parsing.
+        ActionCommandDocKit.setSourceFilePathFun(resourceUrl -> {
+            String path = resourceUrl.getPath();
+            if (path.contains("/target/test-classes/")) {
+                return path.replace("/target/test-classes/", "/src/test/java/");
+            }
+            if (path.contains("target/classes")) {
+                return path.replace("target/classes", "src/main/java");
+            }
+            return path.replace("build/classes", "src/main/java");
+        });
 
         Path outputDirectory = Path.of(args[0]).toAbsolutePath();
         Files.createDirectories(outputDirectory);
