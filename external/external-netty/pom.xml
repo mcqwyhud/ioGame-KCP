@@ -20,16 +20,9 @@
             <version>${project.parent.version}</version>
         </dependency>
         <dependency>
-            <groupId>io.jpower.kcp</groupId>
+            <groupId>com.iohao.game</groupId>
             <artifactId>kcp-netty</artifactId>
-            <version>1.5.2</version>
-            <exclusions>
-                <!-- Use the Netty version already selected by ioGame, not kcp-netty's old 4.1.68.Final. -->
-                <exclusion>
-                    <groupId>io.netty</groupId>
-                    <artifactId>netty-transport</artifactId>
-                </exclusion>
-            </exclusions>
+            <version>${project.parent.version}</version>
         </dependency>
     </dependencies>
 
