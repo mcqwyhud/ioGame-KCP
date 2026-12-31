@@ -45,9 +45,11 @@ public final class KcpMicroBootstrapFlow extends AbstractMicroBootstrapFlow<Ukcp
         // 低延迟模式：20ms 更新间隔、2 次快速重传；保留拥塞控制。
         ChannelOptionHelper.nodelay(bootstrap, true, 20, 2, false);
 
-        // ioGame 的 TcpExternalCodec 使用长度前缀，因此 KCP 必须工作在字节流模式。
-        // 服务端自动从首个有效 KCP 数据包学习 conv，客户端仍需使用合法且稳定的 conv。
-        bootstrap.childOption(UkcpChannelOption.UKCP_STREAM, true)
+        // 保持 KCP 消息模式：每次 writeAndFlush 对应一个可靠 KCP 消息。
+        // TcpExternalCodec 自带 4 字节长度前缀，LengthFieldBasedFrameDecoder
+        // 会在 KCP 消息解码后处理该帧；这也与 C# KCP 的消息模式互通。
+        // 服务端从首个有效 KCP 数据包学习 conv，客户端需在同一会话内保持 conv 不变。
+        bootstrap.childOption(UkcpChannelOption.UKCP_STREAM, false)
                 .childOption(UkcpChannelOption.UKCP_AUTO_SET_CONV, true);
     }
 
