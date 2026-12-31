@@ -71,6 +71,21 @@ public final class KcpInteropGameServer {
             return StringValue.of("protobuf:" + value.value);
         }
 
+        @ActionMethod(10)
+        public java.util.List<Long> incrementLongs(java.util.List<Long> values) {
+            return values.stream().map(value -> value + 1L).toList();
+        }
+
+        @ActionMethod(11)
+        public java.util.List<Boolean> invertBools(java.util.List<Boolean> values) {
+            return values.stream().map(value -> !value).toList();
+        }
+
+        @ActionMethod(12)
+        public java.util.List<String> prefixStrings(java.util.List<String> values) {
+            return values.stream().map(value -> "list:" + value).toList();
+        }
+
         @ActionMethod(4)
         public String login(FlowContext flowContext) throws Exception {
             BrokerClientContext brokerClientContext =
