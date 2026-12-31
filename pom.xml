@@ -26,6 +26,8 @@
         <module>net-bolt/bolt-core</module>
         <!-- 新版游戏对外服 -->
         <module>external/external-core</module>
+        <!-- KCP transport rebuilt against Netty 4.2.22.Final. -->
+        <module>external/kcp-netty</module>
         <module>external/external-netty</module>
         <module>run-one/run-one-netty</module>
         <!-- Broker （游戏网关） -->
