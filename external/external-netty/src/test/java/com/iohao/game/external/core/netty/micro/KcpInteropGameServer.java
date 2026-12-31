@@ -3,6 +3,10 @@ package com.iohao.game.external.core.netty.micro;
 import com.iohao.game.action.skeleton.annotation.ActionController;
 import com.iohao.game.action.skeleton.annotation.ActionMethod;
 import com.iohao.game.action.skeleton.core.BarSkeleton;
+import com.iohao.game.action.skeleton.core.CmdInfo;
+import com.iohao.game.action.skeleton.core.SkeletonAttr;
+import com.iohao.game.action.skeleton.core.commumication.BrokerClientContext;
+import com.iohao.game.action.skeleton.core.flow.FlowContext;
 import com.iohao.game.bolt.broker.client.AbstractBrokerClientStartup;
 import com.iohao.game.bolt.broker.client.BrokerClientApplication;
 import com.iohao.game.bolt.broker.core.client.BrokerClient;
@@ -20,7 +24,7 @@ import java.util.concurrent.CountDownLatch;
 /**
  * Test-only complete ioGame stack for KCP interoperability:
  * KCP -> ExternalMessage codec -> Session -> access authentication ->
- * Broker -> logic Action -> Broker response -> KCP client.
+ * Broker -> logic Action -> Broker response -> KCP client, including broadcast.
  */
 public final class KcpInteropGameServer {
     private KcpInteropGameServer() {
@@ -36,6 +40,14 @@ public final class KcpInteropGameServer {
         @ActionMethod(2)
         public String protectedEcho(String value) {
             return "protected:" + value;
+        }
+
+        @ActionMethod(3)
+        public String broadcast(FlowContext flowContext, String value) {
+            BrokerClientContext brokerClientContext =
+                    flowContext.getBarSkeleton().option(SkeletonAttr.brokerClientContext);
+            brokerClientContext.getBroadcastContext().broadcast(CmdInfo.of(2, 1), value);
+            return "broadcast-sent";
         }
     }
 
@@ -59,8 +71,9 @@ public final class KcpInteropGameServer {
         DefaultAccessAuthenticationHook authenticationHook =
                 (DefaultAccessAuthenticationHook) ExternalGlobalConfig.accessAuthenticationHook;
         authenticationHook.setVerifyIdentity(true);
-        // Public route; route 1-2 remains protected to verify Session/auth handling.
+        // Public test routes; route 1-2 remains protected.
         authenticationHook.addIgnoreAuthCmd(1, 1);
+        authenticationHook.addIgnoreAuthCmd(1, 3);
 
         BrokerServer brokerServer = BrokerServer.newBuilder().build();
         brokerServer.startup();
