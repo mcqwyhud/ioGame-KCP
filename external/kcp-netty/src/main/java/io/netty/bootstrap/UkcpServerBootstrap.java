@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import io.jpower.kcp.netty.UkcpServerChannel;
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelException;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandler;
@@ -95,7 +96,11 @@ public class UkcpServerBootstrap extends AbstractBootstrap<UkcpServerBootstrap, 
 
     @Override
     void init(Channel channel) {
-        setChannelOptions(channel, newOptionsArray(), logger);
+        try {
+            setChannelOptions(channel, newOptionsArray(), logger);
+        } catch (Throwable error) {
+            throw new ChannelException("Failed to configure the KCP server channel", error);
+        }
         setAttributes(channel, newAttributesArray());
 
         ChannelPipeline p = channel.pipeline();
@@ -155,10 +160,9 @@ public class UkcpServerBootstrap extends AbstractBootstrap<UkcpServerBootstrap, 
 
             child.pipeline().addLast(childHandler);
 
-            setChannelOptions(child, childOptions, logger);
-            setAttributes(child, childAttrs);
-
             try {
+                setChannelOptions(child, childOptions, logger);
+                setAttributes(child, childAttrs);
                 parent.eventLoop().register(child).addListener(new ChannelFutureListener() {
                     @Override
                     public void operationComplete(ChannelFuture future) throws Exception {
