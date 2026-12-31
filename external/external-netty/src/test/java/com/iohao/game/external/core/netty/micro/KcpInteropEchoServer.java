@@ -12,6 +12,8 @@ import io.netty.channel.EventLoopGroup;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.nio.NioEventLoopGroup;
 
+import java.net.InetSocketAddress;
+
 /**
  * Test-only raw KCP echo endpoint for cross-language wire interoperability.
  * It deliberately does not install ioGame's ExternalMessage pipeline.
@@ -62,8 +64,8 @@ public final class KcpInteropEchoServer {
                         }
                     });
 
-            server = bootstrap.bind(port).sync().channel();
-            System.out.printf("KCP_ECHO_READY port=%d stream=false mtu=1200%n", port);
+            server = bootstrap.bind(new InetSocketAddress("127.0.0.1", port)).sync().channel();
+            System.out.printf("KCP_ECHO_READY local=%s stream=false mtu=1200%n", server.localAddress());
             server.closeFuture().sync();
         } finally {
             if (server != null) {
