@@ -17,6 +17,14 @@ ioGame currently exposes `ExternalJoinSelector` through Java `ServiceLoader`, an
 
 When configuring the external server, select `ExternalJoinEnum.EXT_SOCKET`. The extension supplies the KCP bootstrap while reusing ioGame's TCP socket defaults for sessions, authentication, heartbeat hooks, and Broker handlers.
 
+```java
+ExternalServer externalServer = ExternalServerCreateKit
+    .newBuilder(port, ExternalJoinEnum.EXT_SOCKET)
+    .build();
+```
+
+The KCP selector is discovered automatically from the extension JAR; no source changes to ioGame are required.
+
 ## Build
 
 Requires JDK 21 and Maven 3.9+.
@@ -27,7 +35,17 @@ mvn -B -pl iogame-kcp-server -am test
 
 ## Dependency
 
-After publishing the artifacts to a Maven repository, applications add `iogame-kcp-server` (which brings in `kcp-netty` transitively). The release coordinates and version will be finalized after CI validation.
+After publishing the artifacts to Maven Central, applications add one dependency (the KCP Netty module is pulled in transitively):
+
+```xml
+<dependency>
+  <groupId>io.github.mcqwyhud</groupId>
+  <artifactId>iogame-kcp-server</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+The Maven Central namespace `io.github.mcqwyhud` must be claimed and the release artifacts signed before publication.
 
 ## Protocol
 
