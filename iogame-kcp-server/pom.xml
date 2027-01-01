@@ -3,7 +3,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>com.mcqwyhud.iogame</groupId><artifactId>iogame-kcp</artifactId><version>0.1.0-SNAPSHOT</version>
+    <groupId>io.github.mcqwyhud</groupId><artifactId>iogame-kcp</artifactId><version>0.1.0-SNAPSHOT</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
   <artifactId>iogame-kcp-server</artifactId>
@@ -13,7 +13,7 @@
       <groupId>com.iohao.game</groupId><artifactId>external-netty</artifactId><version>${iogame.version}</version>
     </dependency>
     <dependency>
-      <groupId>com.mcqwyhud.iogame</groupId><artifactId>kcp-netty</artifactId><version>${project.version}</version>
+      <groupId>io.github.mcqwyhud</groupId><artifactId>kcp-netty</artifactId><version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>org.projectlombok</groupId><artifactId>lombok</artifactId><version>${lombok.version}</version><scope>provided</scope>
