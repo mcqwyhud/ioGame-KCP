@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-当前分支正在把此前已完成互通验证的 KCP 实现，从 ioGame 源码 Fork 中拆分为独立 Maven 工程。首个兼容目标为 Java 21 + ioGame 21.34。
+独立 Maven 工程已通过 Java 21 + ioGame 21.34 的构建，并且已经通过真实 Java ↔ C# 端到端互通测试。测试使用的独立项目提交为 `2934cbafac300eecb1891114c926afbad2ec9cbc`，详见 [C# SDK CI 运行记录](https://github.com/mcqwyhud/ioGame-SDK-CSharp/actions/runs/53077330333)。
 
 ## 模块
 
@@ -46,6 +46,21 @@ mvn -B -pl iogame-kcp-server -am test
 ```
 
 该依赖会传递引入 `kcp-netty`。正式发布前需要完成 Maven Central namespace 认领和制品签名。
+
+## 端到端测试覆盖
+
+CI 已经实际验证：
+
+- IPv4、IPv6 通信，49 条批量消息和 32 KiB 分片消息。
+- 0%、1%、5%、10%、20%、30% 双向 UDP 丢包，每种场景均恢复 300/300 条消息。
+- 延迟/抖动、100 次重连、UDP 中断恢复、60 秒丢包压力测试。
+- 完整 ioGame ExternalServer → Session → 鉴权 → Broker → Action → 响应/广播流程。
+- 登录、受保护路由拒绝、重连重新登录、心跳保活和旧 Session 清理。
+- 官方生成的 C# Callback、async/await Action、混合并发、Protobuf 包装类型、基础类型和集合、超大分片请求、队列背压。
+
+测试记录：[C# SDK CI run 53077330333](https://github.com/mcqwyhud/ioGame-SDK-CSharp/actions/runs/53077330333)。
+
+.NET 测试不能替代实际 Unity Editor、IL2CPP 和 Godot 客户端环境测试。
 
 ## 协议
 
