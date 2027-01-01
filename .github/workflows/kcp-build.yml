@@ -1,11 +1,10 @@
-name: KCP build
+name: Manual KCP build
 
 on:
-  push:
-    branches: [main, standalone-kcp]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
