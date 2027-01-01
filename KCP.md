@@ -1,24 +1,42 @@
-# ioGame KCP server transport
+# ioGame KCP standalone transport
 
-This branch adds a KCP/UDP external transport to ioGame's Netty External Server.
-It reuses the normal ioGame business pipeline; it does not introduce a separate
-request protocol.
+This repository packages the previously tested KCP/UDP transport as an independent Maven extension. It depends on the published ioGame artifacts and does not modify or bundle the ioGame framework source.
+
+## Compatibility
+
+- Java 21
+- ioGame 21.34 (first compatibility target)
+- Netty version aligned with the ioGame 21.34 dependency graph
+
+## Add the dependency
+
+After the release is published to Maven Central:
+
+```xml
+<dependency>
+    <groupId>io.github.mcqwyhud</groupId>
+    <artifactId>iogame-kcp-server</artifactId>
+    <version>0.1.0</version>
+</dependency>
+```
+
+The server extension transitively brings in the `kcp-netty` module and depends on ioGame's published `external-netty` artifact.
 
 ## Start an External Server with KCP
 
-Use the existing External Server builder and select `ExternalJoinEnum.KCP`:
+ioGame exposes a `ServiceLoader` extension point for `ExternalJoinSelector`, and reserves `ExternalJoinEnum.EXT_SOCKET` for custom transports. The upstream enum is a fixed Java enum and cannot be extended by a third-party library, so this extension registers its selector under `EXT_SOCKET` instead of patching ioGame to add a `KCP` enum member.
 
 ```java
 ExternalServer externalServer = ExternalServerCreateKit
-        .newBuilder(port, ExternalJoinEnum.KCP)
+        .newBuilder(port, ExternalJoinEnum.EXT_SOCKET)
         .build();
 
 externalServer.startup();
 ```
 
-When using a RunOne bootstrap, pass this External Server to the normal
-RunOne configuration in place of the TCP External Server. The Broker and game
-logic server do not need KCP-specific changes.
+The selector is discovered automatically from the extension JAR. It installs the KCP bootstrap and pipeline while reusing ioGame's TCP socket defaults for Session management, authentication, heartbeat hooks, and Broker handlers. The Broker and game logic server do not need KCP-specific changes.
+
+**Note:** `EXT_SOCKET` is a single reserved extension slot in the current ioGame API. If an application already uses that slot for another custom transport, the two selectors cannot both own it without an upstream extension API change.
 
 ## Pipeline and wire format
 
@@ -32,59 +50,34 @@ The KCP flow reuses the normal External Server processing stages:
 6. Request dispatch through Broker to the game logic Action.
 7. Response and broadcast delivery back through the KCP channel.
 
-KCP runs in **message mode** (`UKCP_STREAM=false`). Each KCP message contains
-one complete ioGame length-prefixed frame. This is intentionally aligned with
-the C# `KcpNetChannel` implementation.
+KCP runs in **message mode** (`UKCP_STREAM=false`). Each KCP message contains one complete ioGame length-prefixed frame. This is aligned with the existing C# `KcpNetChannel` implementation.
 
 ## KCP settings
 
-The flow configures the KCP child channel with message mode and automatic
-conversation-ID adoption. The current client/server interoperability settings
-use MTU 1200, send window 32, receive window 128, and nodelay with a 20 ms
-update interval and fast-resend threshold 2.
+The flow configures KCP message mode and automatic conversation-ID adoption. The interoperability settings use MTU 1200, send window 32, receive window 128, and nodelay with a 20 ms update interval and fast-resend threshold 2.
 
-Do not enable stream mode, FEC, or CRC on only one side. The C# SDK currently
-implements the plain KCP message protocol and the ioGame length frame; it does
-not implement an additional FEC or CRC envelope.
+Do not enable stream mode, FEC, or CRC on only one side. The C# SDK currently implements the plain KCP message protocol and ioGame length frame; it does not implement an additional FEC or CRC envelope.
 
 ## Heartbeat and idle cleanup
 
-If the application configures ioGame's `IdleProcessSetting`, the KCP flow uses
-the same idle handler as the TCP flow. The client should send the reserved
-ioGame idle command (`CmdCode=0`) at a cadence shorter than the configured
-idle timeout. The handler can echo the idle command as a pong.
+If the application configures ioGame's `IdleProcessSetting`, the KCP flow uses the same idle handler as the TCP flow. The client should send the reserved ioGame idle command (`CmdCode=0`) at a cadence shorter than the configured idle timeout. The handler can echo the idle command as a pong.
 
-The C# SDK exposes `KcpNetChannel.SendHeartbeat()`; the application owns the
-timer/cadence. On reconnect, the application must run its login flow again.
-The old KCP Session is removed when the configured idle timeout expires if the
-old UDP endpoint no longer sends traffic.
+The C# SDK exposes `KcpNetChannel.SendHeartbeat()`; the application owns the timer/cadence. On reconnect, the application must run its login flow again. The old KCP Session is removed when the configured idle timeout expires if the old UDP endpoint no longer sends traffic.
 
-## Build and interoperability tests
+## Build and tests
 
-Requirements: Java 21 and the repository's Maven build.
+Requirements: Java 21 and Maven 3.9+.
 
-The upstream `kcp-netty` implementation is vendored under
-`external/kcp-netty` and compiled against the same Netty 4.2 version used by
-ioGame. This avoids the binary Netty 4.1 linkage incompatibility in the older
-published artifact.
+```bash
+mvn -B -pl iogame-kcp-server -am test
+```
 
-The cross-language test workflow in
-[ioGame-SDK-CSharp](https://github.com/mcqwyhud/ioGame-SDK-CSharp) starts both
-a raw KCP echo endpoint and a complete ioGame Broker/logic/External stack. It
-checks Action request/response, real `SettingUserIdMessage` login, auth
-rejection, protected Action access, broadcast, heartbeat pong, reconnect,
-Session idle cleanup, IPv4/IPv6 loopback, deterministic UDP loss, ordered
-message stress, and client send-queue backpressure.
+The standalone build compiles against the published ioGame 21.34 artifacts. The automated smoke tests verify KCP Netty binding and discovery/configuration of the KCP selector through ioGame's actual `ServiceLoader` registry.
+
+The original cross-language test fixtures are retained under `iogame-kcp-server/src/test`. The full Java ↔ C# interoperability matrix was previously run against the integrated source version; it remains a release validation item for this standalone artifact.
 
 ## Security and deployment limitations
 
-KCP provides reliable message delivery over UDP; it does not provide
-confidentiality or application authentication by itself. Keep ioGame's
-authentication checks enabled and use an application-level secure transport
-or encryption strategy when the deployment requires confidentiality.
+KCP provides reliable message delivery over UDP; it does not provide confidentiality or application authentication by itself. Keep ioGame's authentication checks enabled and use an application-level secure transport or encryption strategy when deployment requires confidentiality.
 
-The current implementation does not include NAT rebinding/migration, automatic
-client reconnect, request replay, or FEC. Validate public-network MTU, UDP
-firewall rules, packet loss/jitter, and deployment-specific IPv6 routing before
-production use. Unity Editor, IL2CPP, and Godot runtime verification must be
-performed by the application owner in the actual client project.
+The current implementation does not include NAT rebinding/migration, automatic client reconnect, request replay, or FEC. Validate public-network MTU, UDP firewall rules, packet loss/jitter, and deployment-specific IPv6 routing before production use. Unity Editor, IL2CPP, and Godot runtime verification must be performed in the actual client project.
