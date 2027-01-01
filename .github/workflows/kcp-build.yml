@@ -19,4 +19,4 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Build standalone extension and smoke test
-        run: mvn -B -pl iogame-kcp-server -am -Dtest=KcpMicroBootstrapTest -Dsurefire.failIfNoSpecifiedTests=false test
+        run: mvn -B -pl iogame-kcp-server -am -Dtest=KcpMicroBootstrapTest,KcpSelectorServiceTest -Dsurefire.failIfNoSpecifiedTests=false test
