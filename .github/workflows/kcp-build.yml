@@ -2,13 +2,9 @@ name: KCP build
 
 on:
   push:
-    branches:
-      - main
-      - kcp-support
+    branches: [main, standalone-kcp]
   pull_request:
-    branches:
-      - main
-      - kcp-support
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -22,5 +18,5 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: Build all modules
-        run: mvn -B -pl external/external-netty -am -Pkcp-smoke-test -Dtest=KcpMicroBootstrapTest -Dsurefire.failIfNoSpecifiedTests=false test
+      - name: Build standalone extension and smoke test
+        run: mvn -B -pl iogame-kcp-server -am -Dtest=KcpMicroBootstrapTest -Dsurefire.failIfNoSpecifiedTests=false test
