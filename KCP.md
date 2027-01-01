@@ -74,7 +74,7 @@ mvn -B -pl iogame-kcp-server -am test
 
 The standalone build compiles against the published ioGame 21.34 artifacts. The automated smoke tests verify KCP Netty binding and discovery/configuration of the KCP selector through ioGame's actual `ServiceLoader` registry.
 
-The original cross-language test fixtures are retained under `iogame-kcp-server/src/test`. The full Java ↔ C# interoperability matrix was previously run against the integrated source version; it remains a release validation item for this standalone artifact.
+The original cross-language test fixtures are retained under `iogame-kcp-server/src/test`. Full Java ↔ C# interoperability was rerun against the standalone Maven extension (tested Java commit `2934cbafac300eecb1891114c926afbad2ec9cbc`) and passed in [C# SDK workflow run 53077330333](https://github.com/mcqwyhud/ioGame-SDK-CSharp/actions/runs/53077330333). This used the actual standalone JAR build, ioGame's generated C# Action source, the complete ExternalServer/Broker/Action pipeline, and the C# KCP client. The run covered IPv4/IPv6, 0–30% bidirectional UDP loss, delay/jitter, reconnect stress, a 60-second soak, authentication/login, broadcast, heartbeat/idle cleanup, callback and async/await Actions, fragmentation, and queue limits.
 
 ## Security and deployment limitations
 
