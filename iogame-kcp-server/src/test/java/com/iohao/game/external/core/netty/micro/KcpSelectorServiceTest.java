@@ -31,7 +31,7 @@ public class KcpSelectorServiceTest {
         selector.defaultSetting(setting);
 
         assertTrue(setting.getMicroBootstrap() instanceof KcpMicroBootstrap);
-        assertTrue(setting.getMicroBootstrapFlow() instanceof KcpMicroBootstrapFlow);
+        assertTrue((Object) setting.getMicroBootstrapFlow() instanceof KcpMicroBootstrapFlow);
         assertEquals(ExternalJoinEnum.EXT_SOCKET, selector.getExternalJoinEnum());
     }
 }
