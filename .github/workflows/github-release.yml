@@ -121,6 +121,19 @@ jobs:
       - name: Build and run all tests
         run: mvn -B -ntp clean verify
 
+      - name: Prepare release assets
+        run: |
+          mkdir -p release-assets
+          cp kcp-netty/target/kcp-netty-${{ needs.detect-version-change.outputs.version }}.jar release-assets/
+          cp kcp-netty/target/kcp-netty-${{ needs.detect-version-change.outputs.version }}-sources.jar release-assets/
+          cp kcp-netty/target/kcp-netty-${{ needs.detect-version-change.outputs.version }}-javadoc.jar release-assets/
+          cp iogame-kcp-server/target/iogame-kcp-server-${{ needs.detect-version-change.outputs.version }}.jar release-assets/
+          cp iogame-kcp-server/target/iogame-kcp-server-${{ needs.detect-version-change.outputs.version }}-sources.jar release-assets/
+          cp iogame-kcp-server/target/iogame-kcp-server-${{ needs.detect-version-change.outputs.version }}-javadoc.jar release-assets/
+          cp pom.xml release-assets/iogame-kcp-parent-pom.xml
+          cp kcp-netty/pom.xml release-assets/kcp-netty-pom.xml
+          cp iogame-kcp-server/pom.xml release-assets/iogame-kcp-server-pom.xml
+
       - name: Publish GitHub Release assets
         uses: softprops/action-gh-release@v2
         with:
@@ -130,12 +143,4 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            kcp-netty/target/kcp-netty-${{ needs.detect-version-change.outputs.version }}.jar
-            kcp-netty/target/kcp-netty-${{ needs.detect-version-change.outputs.version }}-sources.jar
-            kcp-netty/target/kcp-netty-${{ needs.detect-version-change.outputs.version }}-javadoc.jar
-            iogame-kcp-server/target/iogame-kcp-server-${{ needs.detect-version-change.outputs.version }}.jar
-            iogame-kcp-server/target/iogame-kcp-server-${{ needs.detect-version-change.outputs.version }}-sources.jar
-            iogame-kcp-server/target/iogame-kcp-server-${{ needs.detect-version-change.outputs.version }}-javadoc.jar
-            pom.xml
-            kcp-netty/pom.xml
-            iogame-kcp-server/pom.xml
+            release-assets/*
