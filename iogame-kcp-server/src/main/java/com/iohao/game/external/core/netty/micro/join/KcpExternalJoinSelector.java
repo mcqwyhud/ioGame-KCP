@@ -3,6 +3,7 @@ package com.iohao.game.external.core.netty.micro.join;
 import com.iohao.game.external.core.ExternalCoreSetting;
 import com.iohao.game.external.core.config.ExternalJoinEnum;
 import com.iohao.game.external.core.netty.DefaultExternalCoreSetting;
+import com.iohao.game.external.core.micro.join.ExternalJoinSelector;
 import com.iohao.game.external.core.netty.micro.KcpMicroBootstrap;
 import com.iohao.game.external.core.netty.micro.KcpMicroBootstrapFlow;
 
