@@ -27,8 +27,6 @@ public final class KcpExternalJoinSelector implements ExternalJoinSelector {
         // heartbeat and handler defaults, then replace only the transport.
         new TcpExternalJoinSelector().defaultSetting(coreSetting);
         setting.setMicroBootstrap(new KcpMicroBootstrap());
-        if (setting.getMicroBootstrapFlow() == null) {
-            setting.setMicroBootstrapFlow(new KcpMicroBootstrapFlow());
-        }
+        setting.setMicroBootstrapFlow(new KcpMicroBootstrapFlow());
     }
 }
